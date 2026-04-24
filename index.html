@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAXZY | PRESTIGE CORE LIVE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@300;700&display=swap');
+        :root { --bg: #050505; --accent: #00f2ff; --secondary: #7000ff; }
+        body { background-color: var(--bg); color: #fff; font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; image-rendering: pixelated; }
+        .pixel-font { font-family: 'VT323', monospace; }
+
+        /* Luxury Loader 6s */
+        #loader { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .logo-glow { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--accent); box-shadow: 0 0 50px var(--accent); animation: pulse 2s infinite; object-fit: cover; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.5; } }
+
+        /* Activity Grid */
+        .activity-grid { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; }
+        .cube { width: 12px; height: 12px; border-radius: 2px; }
+        .cube.on { background: #00ff66; box-shadow: 0 0 5px #00ff66; }
+        .cube.off { background: #222; }
+
+        /* UI Cards */
+        .pixel-card { background: rgba(255,255,255,0.02); border: 3px solid #fff; box-shadow: 6px 6px 0px var(--secondary); cursor: pointer; transition: 0.3s steps(4); }
+        .pixel-card:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0px var(--accent); border-color: var(--accent); }
+        
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 1000; display: none; flex-direction: column; padding: 20px; }
+        iframe { width: 100%; height: 85vh; border: 4px solid #fff; background: #000; }
+        ::-webkit-scrollbar { width: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <img src="https://files.catbox.moe/xfcziy.jpg" class="logo-glow mb-6">
+        <div class="pixel-font text-3xl tracking-[0.5em] animate-pulse">BOOTING_RAXZY_CORE...</div>
+        <div class="mt-4 w-64 h-2 bg-zinc-900 border border-zinc-700">
+            <div id="bar" class="h-full bg-cyan-400" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <div class="marquee overflow-hidden whitespace-nowrap bg-zinc-900/30 py-3 border-b-2 border-zinc-800">
+        <div class="inline-block animate-[marquee_20s_linear_infinite] pixel-font text-xl text-cyan-400">
+            HTML5 &nbsp;•&nbsp; CSS3 &nbsp;•&nbsp; JAVASCRIPT &nbsp;•&nbsp; PYTHON &nbsp;•&nbsp; NODE.JS &nbsp;•&nbsp; PHP &nbsp;•&nbsp; REACT &nbsp;•&nbsp; FIREBASE &nbsp;•&nbsp; 
+            HTML5 &nbsp;•&nbsp; CSS3 &nbsp;•&nbsp; JAVASCRIPT &nbsp;•&nbsp; PYTHON &nbsp;•&nbsp; NODE.JS &nbsp;•&nbsp; PHP &nbsp;•&nbsp; REACT &nbsp;•&nbsp; FIREBASE &nbsp;•&nbsp; 
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-6 py-12">
+        <div class="w-full h-64 border-4 border-white mb-16 overflow-hidden shadow-[12px_12px_0px_var(--secondary)]">
+            <img src="https://files.catbox.moe/2q17n2.gif" class="w-full h-full object-cover">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-20">
+            <div class="text-center">
+                <img src="https://files.catbox.moe/xfcziy.jpg" class="w-56 h-56 border-4 border-white shadow-[10px_10px_0px_var(--accent)] mx-auto mb-6 object-cover">
+                <h2 class="pixel-font text-5xl italic tracking-tighter">RADIT-DV</h2>
+                <p class="pixel-font text-zinc-500 uppercase tracking-widest text-sm mt-2">Class IX MTS Student</p>
+            </div>
+            <div class="md:col-span-2">
+                <h3 class="pixel-font text-2xl text-cyan-400 mb-6 italic uppercase">&lt;Biography /&gt;</h3>
+                <p class="text-xl leading-relaxed text-zinc-300 font-light italic">
+                    Hi, saya Radit-Dv, Saya seorang siswa kelas IX MTS yang memiliki passion mendalam pada pembuatan alat digital yang fungsional. Fokus utama saya adalah mengintegrasikan kecerdasan buatan (AI) dengan antarmuka web yang rapi, responsif, dan berfokus pada pengalaman pengguna (UI/UX).
+                </p>
+                <h3 class="pixel-font text-2xl text-purple-500 mt-12 mb-4 italic uppercase">&lt;Coding_Activity /&gt;</h3>
+                <div class="activity-grid" id="activity-grid"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-20">
+            <div class="bg-zinc-900/40 border-2 border-zinc-800 p-6 text-center">
+                <div class="pixel-font text-zinc-500 text-xs uppercase mb-1">Local Time</div>
+                <div id="clock" class="pixel-font text-2xl">00:00:00</div>
+            </div>
+            <div class="bg-zinc-900/40 border-2 border-zinc-800 p-6 text-center border-l-cyan-500 border-l-4">
+                <div class="pixel-font text-zinc-500 text-xs uppercase mb-1">Live Visitor</div>
+                <div id="total-visitors" class="pixel-font text-2xl text-cyan-400 italic">0</div>
+            </div>
+            <div class="bg-zinc-900/40 border-2 border-zinc-800 p-6 text-center border-l-green-500 border-l-4">
+                <div class="pixel-font text-zinc-500 text-xs uppercase mb-1">Active User</div>
+                <div id="active-users" class="pixel-font text-2xl text-green-400 italic">0</div>
+            </div>
+            <div class="bg-zinc-900/40 border-2 border-zinc-800 p-6 text-center">
+                <div class="pixel-font text-zinc-500 text-xs uppercase mb-1">Region</div>
+                <div class="pixel-font text-2xl text-purple-400 italic">IDN</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
+            <div onclick="openMod('https://raxzy-ai-chat.vercel.app')" class="pixel-card p-8">
+                <h4 class="pixel-font text-3xl">RAXZY-AI_CHAT.EXE</h4>
+            </div>
+            <div onclick="openMod('https://web-brat-nine.vercel.app')" class="pixel-card p-8">
+                <h4 class="pixel-font text-3xl">BRAT_GENERATOR.SYS</h4>
+            </div>
+            <div onclick="openMod('https://all-in-one-downloader-delta.vercel.app')" class="pixel-card p-8">
+                <h4 class="pixel-font text-3xl">AIO_EXTRACTOR.DLL</h4>
+            </div>
+            <div onclick="openMod('https://image-upscaler-zeta-swart.vercel.app')" class="pixel-card p-8">
+                <h4 class="pixel-font text-3xl">UPSCALER_ZETA.OBJ</h4>
+            </div>
+        </div>
+    </main>
+
+    <div id="overlay" class="overlay">
+        <div class="flex justify-between items-center mb-4 px-4">
+            <div class="pixel-font text-xl text-cyan-400 italic uppercase">Module_Execution_Live</div>
+            <button onclick="closeMod()" class="pixel-font text-2xl bg-red-600 px-4 py-1 border-2 border-white">X</button>
+        </div>
+        <iframe id="frame" src=""></iframe>
+    </div>
+
+    <div class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md border-2 border-white/20 p-4 px-8 flex gap-10 items-center rounded-full z-[500] shadow-2xl">
+        <a href="https://wa.me/6285123977719" target="_blank" class="text-2xl text-white hover:text-green-500"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://t.me/xeyonn" target="_blank" class="text-2xl text-white hover:text-blue-500"><i class="fab fa-telegram"></i></a>
+        <a href="https://linktr.ee/raxzydoo" target="_blank" class="text-2xl text-white hover:text-cyan-400"><i class="fas fa-tree"></i></a>
+        <div class="w-[2px] h-8 bg-white/10"></div>
+        <a href="#" class="pixel-font text-sm uppercase hover:text-purple-400 italic">&lt;/Developer&gt;</a>
+    </div>
+
+    <script>
+        // --- FIREBASE CONFIG (DATA ANDA) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTnwBwGdSAQCbiqRzmjqvbNIXjKGN9Q8o",
+            authDomain: "radit-dvc.firebaseapp.com",
+            databaseURL: "https://radit-dvc-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "radit-dvc",
+            storageBucket: "radit-dvc.firebasestorage.app",
+            messagingSenderId: "62998740862",
+            appId: "1:62998740862:web:6f593d40cb348f918ffd2f"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // 1. Live Active Users (Presence)
+        const onlineRef = database.ref('raxzy/online_users');
+        const myUserRef = onlineRef.push(); 
+
+        database.ref('.info/connected').on('value', (snap) => {
+            if (snap.val()) {
+                myUserRef.onDisconnect().remove(); 
+                myUserRef.set(true);
+            }
+        });
+
+        onlineRef.on('value', (snap) => {
+            document.getElementById('active-users').innerText = snap.numChildren();
+        });
+
+        // 2. Total Visitor (Permanent Counter)
+        const visitorRef = database.ref('raxzy/total_visitors');
+        if (!localStorage.getItem('raxzy_v3_visited')) {
+            visitorRef.transaction(current => (current || 0) + 1);
+            localStorage.setItem('raxzy_v3_visited', Date.now());
+        }
+        visitorRef.on('value', (snap) => {
+            document.getElementById('total-visitors').innerText = (snap.val() || 0).toLocaleString();
+        });
+
+        // 3. UI Utility Logic
+        let bar = document.getElementById('bar');
+        let progress = 0;
+        let loadInterval = setInterval(() => {
+            progress += 1;
+            bar.style.width = progress + '%';
+            if(progress >= 100) {
+                clearInterval(loadInterval);
+                setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 500);
+            }
+        }, 60);
+
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('id-ID'); }, 1000);
+
+        const grid = document.getElementById('activity-grid');
+        for(let i=0; i<126; i++) {
+            const cube = document.createElement('div');
+            cube.className = `cube ${Math.random() > 0.75 ? 'on' : 'off'}`;
+            grid.appendChild(cube);
+        }
+
+        function openMod(url) { 
+            document.getElementById('frame').src = url; 
+            document.getElementById('overlay').style.display = 'flex'; 
+            document.body.style.overflow = 'hidden'; 
+        }
+        function closeMod() { 
+            document.getElementById('overlay').style.display = 'none'; 
+            document.getElementById('frame').src = ''; 
+            document.body.style.overflow = 'auto'; 
+        }
+    </script>
+    <style>
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    </style>
+</body>
+      </html>
+      
